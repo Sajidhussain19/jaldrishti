@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JalDrishti</title>
+<meta name="claude:search" content="JalDrishti is a mobile app prototype that reads village water test strips from a photo, corrects for bad lighting, and warns families in Telugu, Hindi or English when a tap is unsafe. Testers photograph a strip on a colour card or try generated sample strips; the app shows each reading, proof of the test and the follow-up actions. A district dashboard maps unsafe taps, and an accuracy tab compares the app with reading by eye.">
+<meta name="theme-color" content="#0B5563">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<style>
+:root{--ink:#0F1B2A;--ink2:#46566A;--line:#E3E8EE;--bg:#F4F7F9;--card:#fff;--brand:#0B5563;--brand2:#12A3A8;--safe:#15803D;--safeBg:#E8F6EE;--bad:#C62828;--badBg:#FDECEC;--warn:#B45309;--warnBg:#FEF4E4;--r:14px;--s:8px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Telugu","Noto Sans Devanagari",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px}
+.brand{font-weight:750;font-size:18px;letter-spacing:.2px}
+.brand small{display:block;font-weight:500;font-size:11.5px;opacity:.8;letter-spacing:.3px}
+.lang{margin-left:auto;display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;color:#fff;padding:4px 9px;border-radius:999px;font-size:12.5px}
+.lang button.on{background:#fff;color:var(--brand);font-weight:650}
+main{flex:1;padding:14px 14px 92px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;border:0;background:none;padding:6px 0;color:var(--ink2);font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--brand);font-weight:650}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 4px}h3{font-size:14px;margin:0 0 8px;color:var(--ink2);font-weight:650;text-transform:uppercase;letter-spacing:.5px}
+.muted{color:var(--ink2);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:14px;font-weight:650;font-size:15.5px;background:var(--brand);color:#fff}
+.btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.soft{background:#E6F2F3;color:var(--brand)}
+.btn:disabled{opacity:.5}
+.btns{display:grid;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:650;padding:3px 9px;border-radius:999px}
+.pill.safe{background:var(--safeBg);color:var(--safe)}.pill.bad{background:var(--badBg);color:var(--bad)}.pill.warn{background:var(--warnBg);color:var(--warn)}.pill.info{background:#E6F2F3;color:var(--brand)}
+select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);font:inherit;background:#fff}
+.verdict{border-radius:var(--r);padding:16px;margin-bottom:12px;color:#fff}
+.verdict.bad{background:linear-gradient(135deg,#B71C1C,#E53935)}.verdict.safe{background:linear-gradient(135deg,#166534,#22A45D)}.verdict.warn{background:linear-gradient(135deg,#92400E,#D97706)}
+.verdict .big{font-size:21px;font-weight:760;line-height:1.25}
+.verdict .sub{opacity:.92;margin-top:4px;font-size:14px}
+.verdict .speak{margin-top:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:9px 12px;display:inline-flex;gap:8px;align-items:center;font-weight:650}
+.pads{display:grid;gap:8px}
+.pad{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pad:last-child{border:0}
+.sw{width:28px;height:28px;border-radius:7px;border:1px solid rgba(0,0,0,.08)}
+.pad b{display:block;font-size:14.5px}.pad span{font-size:12.5px;color:var(--ink2)}
+.val{text-align:right;font-weight:700}
+.shot{position:relative;border-radius:12px;overflow:hidden;background:#111}
+.shot canvas{display:block;width:100%;height:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px}.kv div:nth-child(odd){color:var(--ink2)}
+.act{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.act:last-child{border:0}
+.act .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none}
+.cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:3/4}
+.cam video{width:100%;height:100%;object-fit:cover}
+.guide{position:absolute;left:6%;right:6%;top:50%;aspect-ratio:8/5;transform:translateY(-50%);border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
+.guide:after{content:"Fit the colour card inside";position:absolute;top:-30px;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .n{font-size:24px;font-weight:760}.stat .l{font-size:12.5px;color:var(--ink2)}
+.map{width:100%;height:auto;display:block;border-radius:12px;background:#EAF2F1}
+.list .it{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;gap:8px}.list .it:last-child{border:0}
+.bar{height:10px;border-radius:6px;background:#E8ECF0;overflow:hidden}.bar i{display:block;height:100%}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;font-size:13.5px;z-index:9;opacity:0;transition:.25s;pointer-events:none;max-width:90%}
+.toast.on{opacity:1}
+.spinner{width:42px;height:42px;border-radius:50%;border:4px solid #E6F2F3;border-top-color:var(--brand);animation:sp 0.8s linear infinite;margin:20px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.demo-note{font-size:11.5px;color:var(--ink2);text-align:center;margin:6px 0 0}
+.full{position:fixed;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.full canvas{max-width:100%;max-height:80vh;box-shadow:0 2px 20px rgba(0,0,0,.15)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 11px;font-size:13px}
+.chip.on{border-color:var(--brand);background:#E6F2F3;color:var(--brand);font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C16 2 6 13.5 6 20a10 10 0 0 0 20 0C26 13.5 16 2 16 2z" fill="#12A3A8"/><path d="M9.5 20.5c2-3 4.2-4.5 6.5-4.5s4.5 1.5 6.5 4.5c-2 3-4.2 4.5-6.5 4.5s-4.5-1.5-6.5-4.5z" fill="#fff"/><circle cx="16" cy="20.5" r="2.6" fill="#0B5563"/></svg>
+  <div class="brand">JalDrishti<small id="sub">Trusted water tests</small></div>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-l="te">తెలుగు</button><button data-l="hi">हिंदी</button><button data-l="en" class="on">EN</button>
+  </div>
+</header>
+<main id="view"></main>
+<nav>
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/></svg><span data-t="navTest">Test</span></button>
+  <button data-v="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="navHistory">My tests</span></button>
+  <button data-v="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16V9M11 16V5M16 16v-6M21 16v-3"/></svg><span data-t="navDash">District</span></button>
+  <button data-v="accuracy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span data-t="navAcc">Accuracy</span></button>
+</nav>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<script>
+/*CORE*/
+</script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('jd_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('jd_'+k,JSON.stringify(v))}catch(e){}}};
+
+// ---------- copy in three languages ----------
+const T={
+ en:{sub:'Trusted water tests',navTest:'Test',navHistory:'My tests',navDash:'District',navAcc:'Accuracy',hello:'Namaste',role:'Jal Sahiya · Field Test Kit tester',chooseTap:'Which tap are you testing?',newTest:'Start a new test',useCam:'Live camera view',upload:'Take or upload a photo',sample:'Try with a sample strip',sampleNote:'No kit yet? Generate a realistic strip photo to test the app.',showCard:'Show a sample card on this screen',steps:['Dip the strip in the tap water for 2 seconds','Place it on the colour card, in the slot','Fit the card inside the frame and take the photo'],reading:'Reading your strip…',unsafeBig:p=>`Do not drink from this tap. ${p} too high.`,unsafeSub:'A sample is going to the lab. Families on this tap are being alerted.',safeBig:'This water passed the test.',safeSub:'All six readings are inside the BIS IS 10500 limits.',unclearBig:'Photo not clear enough. Please retake.',unclearSub:'JalDrishti never guesses. Move to better light and fit the card in the frame.',speak:'Listen',readings:'Readings',proof:'Proof of test',actions:'What happens now',labReq:'Lab confirmation requested',labSub:id=>`Sample request ${id} sent to District Water Testing Lab`,alerts:n=>`Voice SMS sent to ${n} families`,alertsSub:'In Telugu, from the panchayat number',repair:'Repair ticket opened',repairSub:'Re-test due in 7 days. Tap stays red until a re-test passes.',noAct:'No action needed. Next routine test in 30 days.',verified:'Verified',rejected:'Rejected',dupe:'This photo was already submitted before. A new test needs a new photo.',far:'Photo taken far from the registered tap.',again:'Test another tap',time:'Time',gps:'Location',tap:'Tap',photoId:'Photo fingerprint',distOK:m=>`${m} m from tap ✓`,noGps:'Not available (allow location)',sampleKind:'Sample water',k_safe:'Safe tap water',k_fluoride:'High fluoride',k_iron:'Rusty (high iron)',k_nitrate:'High nitrate',k_dim:'Safe, but very dim light',back:'Back',capture:'Take photo',cancel:'Cancel',camErr:'Live camera is blocked here. Use “Take or upload a photo”.',histEmpty:'No tests yet. Your tests appear here.',dashTitle:'Nalgonda district · water safety',demoData:'Sample data for the prototype. Your own tests are added live.',tests7:'Tests this week',unsafeTaps:'Unsafe taps',alertsSent:'Families alerted',overdue:'Repairs overdue',hotspots:'Hotspots',quality:'Data quality watch',qualitySub:'Testers whose results look copied or reused',accTitle:'How accurate is JalDrishti?',accSub:'Frozen test set of simulated strip photos under bad lighting: dim rooms, yellow bulbs, shadows, camera noise. Same photos, two readers.',runAcc:'Run the test on this phone (60 photos)',jd:'JalDrishti',eye:'Reading by eye',padAcc:'Pads read correctly',cardAcc:'Whole test fully correct',misses:'Unsafe result shown as safe',unclear:'Asked to retake',accNote:'Simulated strips, published method. Real-kit field validation is next.'},
+ te:{sub:'నమ్మకమైన నీటి పరీక్షలు',navTest:'పరీక్ష',navHistory:'నా పరీక్షలు',navDash:'జిల్లా',navAcc:'ఖచ్చితత్వం',hello:'నమస్తే',role:'జల సహాయిని · ఫీల్డ్ టెస్ట్ కిట్',chooseTap:'ఏ కుళాయిని పరీక్షిస్తున్నారు?',newTest:'కొత్త పరీక్ష ప్రారంభించండి',useCam:'కెమెరా ఉపయోగించండి',upload:'ఫోటో అప్‌లోడ్ చేయండి',sample:'నమూనా స్ట్రిప్‌తో ప్రయత్నించండి',sampleNote:'కిట్ లేదా? యాప్‌ను పరీక్షించడానికి నమూనా ఫోటో తయారు చేయండి.',showCard:'ఈ స్క్రీన్‌పై నమూనా కార్డ్ చూపించు',steps:['స్ట్రిప్‌ను కుళాయి నీటిలో 2 సెకన్లు ముంచండి','దాన్ని రంగు కార్డ్‌పై ఉంచండి','కార్డ్‌ను ఫ్రేమ్‌లో పెట్టి ఫోటో తీయండి'],reading:'స్ట్రిప్ చదువుతోంది…',unsafeBig:p=>`ఈ కుళాయి నీరు తాగవద్దు. ${p} ఎక్కువగా ఉంది.`,unsafeSub:'నమూనా ల్యాబ్‌కు పంపుతున్నాం. ఈ కుళాయి కుటుంబాలకు సమాచారం పంపుతున్నాం.',safeBig:'ఈ నీరు పరీక్షలో సురక్షితంగా ఉంది.',safeSub:'ఆరు రీడింగ్‌లు BIS పరిమితుల్లో ఉన్నాయి.',unclearBig:'ఫోటో స్పష్టంగా లేదు. మళ్ళీ తీయండి.',unclearSub:'జలదృష్టి ఊహించదు. మంచి వెలుతురులో మళ్ళీ తీయండి.',speak:'వినండి',readings:'రీడింగ్‌లు',proof:'పరీక్ష రుజువు',actions:'ఇప్పుడు ఏమి జరుగుతుంది',labReq:'ల్యాబ్ నిర్ధారణ అభ్యర్థించబడింది',labSub:id=>`నమూనా అభ్యర్థన ${id} జిల్లా ల్యాబ్‌కు పంపబడింది`,alerts:n=>`${n} కుటుంబాలకు వాయిస్ SMS పంపబడింది`,alertsSub:'తెలుగులో, పంచాయతీ నంబర్ నుండి',repair:'మరమ్మత్తు టికెట్ తెరవబడింది',repairSub:'7 రోజుల్లో మళ్ళీ పరీక్ష.',noAct:'చర్య అవసరం లేదు. తదుపరి పరీక్ష 30 రోజుల్లో.',verified:'ధృవీకరించబడింది',rejected:'తిరస్కరించబడింది',dupe:'ఈ ఫోటో ఇంతకు ముందే పంపబడింది. కొత్త పరీక్షకు కొత్త ఫోటో కావాలి.',far:'ఫోటో నమోదైన కుళాయికి దూరంగా తీయబడింది.',again:'మరో కుళాయి పరీక్షించండి',time:'సమయం',gps:'స్థానం',tap:'కుళాయి',photoId:'ఫోటో గుర్తింపు',distOK:m=>`కుళాయి నుండి ${m} మీ ✓`,noGps:'అందుబాటులో లేదు',sampleKind:'నమూనా నీరు',k_safe:'సురక్షిత నీరు',k_fluoride:'అధిక ఫ్లోరైడ్',k_iron:'అధిక ఇనుము',k_nitrate:'అధిక నైట్రేట్',k_dim:'సురక్షితం, తక్కువ వెలుతురు',back:'వెనుకకు',capture:'ఫోటో తీయండి',cancel:'రద్దు',camErr:'ఇక్కడ కెమెరా లేదు. ఫోటో అప్‌లోడ్ చేయండి.',histEmpty:'ఇంకా పరీక్షలు లేవు.',dashTitle:'నల్గొండ జిల్లా · నీటి భద్రత',demoData:'ప్రోటోటైప్ కోసం నమూనా డేటా.',tests7:'ఈ వారం పరీక్షలు',unsafeTaps:'ప్రమాదకర కుళాయిలు',alertsSent:'సమాచారం పొందిన కుటుంబాలు',overdue:'ఆలస్యమైన మరమ్మత్తులు',hotspots:'హాట్‌స్పాట్‌లు',quality:'డేటా నాణ్యత',qualitySub:'కాపీ చేసినట్లు కనిపించే ఫలితాలు',accTitle:'జలదృష్టి ఎంత ఖచ్చితం?',accSub:'తక్కువ వెలుతురు, పసుపు బల్బులు, నీడలతో నమూనా ఫోటోలు.',runAcc:'ఈ ఫోన్‌లో పరీక్ష నడపండి (60 ఫోటోలు)',jd:'జలదృష్టి',eye:'కంటితో చదవడం',padAcc:'సరిగ్గా చదివిన ప్యాడ్‌లు',cardAcc:'పూర్తిగా సరైన పరీక్షలు',misses:'ప్రమాదకరం సురక్షితంగా చూపబడింది',unclear:'మళ్ళీ తీయమని అడిగింది',accNote:'నమూనా స్ట్రిప్‌లు. నిజమైన కిట్ పరీక్ష తదుపరి.'},
+ hi:{sub:'भरोसेमंद पानी जांच',navTest:'जांच',navHistory:'मेरी जांच',navDash:'ज़िला',navAcc:'सटीकता',hello:'नमस्ते',role:'जल सहिया · फ़ील्ड टेस्ट किट',chooseTap:'किस नल की जांच कर रही हैं?',newTest:'नई जांच शुरू करें',useCam:'कैमरा इस्तेमाल करें',upload:'फ़ोटो अपलोड करें',sample:'सैंपल स्ट्रिप से आज़माएं',sampleNote:'किट नहीं है? ऐप जांचने के लिए सैंपल फ़ोटो बनाएं।',showCard:'इस स्क्रीन पर सैंपल कार्ड दिखाएं',steps:['स्ट्रिप को नल के पानी में 2 सेकंड डुबोएं','उसे रंग कार्ड पर रखें','कार्ड को फ़्रेम में रखकर फ़ोटो लें'],reading:'स्ट्रिप पढ़ी जा रही है…',unsafeBig:p=>`इस नल का पानी न पिएं। ${p} ज़्यादा है।`,unsafeSub:'नमूना लैब भेजा जा रहा है। इस नल के परिवारों को सूचना भेजी जा रही है।',safeBig:'यह पानी जांच में सुरक्षित है।',safeSub:'छहों रीडिंग BIS सीमा के अंदर हैं।',unclearBig:'फ़ोटो साफ़ नहीं है। दोबारा लें।',unclearSub:'जलदृष्टि अंदाज़ा नहीं लगाती। अच्छी रोशनी में दोबारा लें।',speak:'सुनें',readings:'रीडिंग',proof:'जांच का सबूत',actions:'अब क्या होगा',labReq:'लैब पुष्टि का अनुरोध भेजा',labSub:id=>`नमूना अनुरोध ${id} ज़िला लैब को भेजा गया`,alerts:n=>`${n} परिवारों को वॉइस SMS भेजा`,alertsSub:'पंचायत नंबर से',repair:'मरम्मत टिकट खोला गया',repairSub:'7 दिन में दोबारा जांच।',noAct:'कोई कार्रवाई नहीं चाहिए। अगली जांच 30 दिन में।',verified:'सत्यापित',rejected:'अस्वीकृत',dupe:'यह फ़ोटो पहले भी भेजी जा चुकी है। नई जांच के लिए नई फ़ोटो चाहिए।',far:'फ़ोटो नल से दूर ली गई।',again:'दूसरे नल की जांच करें',time:'समय',gps:'स्थान',tap:'नल',photoId:'फ़ोटो पहचान',distOK:m=>`नल से ${m} मी ✓`,noGps:'उपलब्ध नहीं',sampleKind:'सैंपल पानी',k_safe:'सुरक्षित पानी',k_fluoride:'ज़्यादा फ्लोराइड',k_iron:'ज़्यादा आयरन',k_nitrate:'ज़्यादा नाइट्रेट',k_dim:'सुरक्षित, कम रोशनी',back:'वापस',capture:'फ़ोटो लें',cancel:'रद्द करें',camErr:'यहां कैमरा उपलब्ध नहीं। फ़ोटो अपलोड करें।',histEmpty:'अभी कोई जांच नहीं।',dashTitle:'नलगोंडा ज़िला · पानी की सुरक्षा',demoData:'प्रोटोटाइप के लिए सैंपल डेटा।',tests7:'इस हफ़्ते जांच',unsafeTaps:'असुरक्षित नल',alertsSent:'सूचित परिवार',overdue:'लंबित मरम्मत',hotspots:'हॉटस्पॉट',quality:'डेटा गुणवत्ता',qualitySub:'कॉपी या दोहराए गए नतीजे',accTitle:'जलदृष्टि कितनी सटीक है?',accSub:'कम रोशनी, पीले बल्ब, छाया में सैंपल फ़ोटो।',runAcc:'इस फ़ोन पर जांच चलाएं (60 फ़ोटो)',jd:'जलदृष्टि',eye:'आंख से पढ़ना',padAcc:'सही पढ़े गए पैड',cardAcc:'पूरी तरह सही जांच',misses:'असुरक्षित को सुरक्षित बताया',unclear:'दोबारा लेने को कहा',accNote:'सैंपल स्ट्रिप। असली किट से फ़ील्ड जांच अगला कदम।'}
+};
+const PADNAME={en:{ph:'pH',hardness:'Hardness',iron:'Iron',nitrate:'Nitrate',chlorine:'Chlorine',fluoride:'Fluoride'},te:{ph:'pH',hardness:'కాఠిన్యం',iron:'ఇనుము',nitrate:'నైట్రేట్',chlorine:'క్లోరిన్',fluoride:'ఫ్లోరైడ్'},hi:{ph:'pH',hardness:'कठोरता',iron:'आयरन',nitrate:'नाइट्रेट',chlorine:'क्लोरीन',fluoride:'फ्लोराइड'}};
+const LIMIT={ph:'6.5–8.5',hardness:'≤ 600',iron:'≤ 1.0',nitrate:'≤ 45',chlorine:'0.2–1.0',fluoride:'≤ 1.0'};
+let lang=store.get('lang','en');
+const t=k=>T[lang][k]??T.en[k];
+
+// ---------- demo world ----------
+const TAPS=[
+ {id:'CHT-03',name:'Chityal · Ward 3 public tap',lat:17.2338,lng:79.1376,hh:42},
+ {id:'MRG-11',name:'Marriguda · School tap',lat:16.9875,lng:78.9910,hh:65},
+ {id:'NKL-07',name:'Nakrekal · Anganwadi tap',lat:17.1655,lng:79.4303,hh:28},
+ {id:'DVR-02',name:'Devarakonda · Ward 2 tap',lat:16.6915,lng:78.9206,hh:51}];
+const VILLAGES=[
+ ['Chityal',0.38,0.30,'safe'],['Narketpally',0.30,0.42,'safe'],['Nakrekal',0.70,0.36,'safe'],['Marriguda',0.22,0.62,'bad'],
+ ['Chandur',0.36,0.58,'bad'],['Devarakonda',0.24,0.84,'bad'],['Nalgonda',0.52,0.50,'safe'],['Miryalaguda',0.78,0.70,'warn'],
+ ['Munugode',0.42,0.70,'bad'],['Kattangur',0.60,0.22,'safe'],['Tipparthy',0.62,0.60,'warn'],['Haliya',0.70,0.86,'safe'],
+ ['Gundlapally',0.12,0.74,'bad'],['Nampally',0.30,0.76,'warn'],['Shaligouraram',0.80,0.20,'safe']];
+let state={view:'home',tap:store.get('tap',TAPS[0].id),last:null,hist:store.get('hist',[]),hashes:store.get('fps',[]).filter(x=>x&&x.h),gps:null};
+
+// ---------- helpers ----------
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function imgToCanvas(img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').putImageData(new ImageData(img.data,img.width,img.height),0,0);return c}
+function normalise(source,sw,sh,fromGuide){ // crop to 8:5 and scale to 800x500
+  const c=document.createElement('canvas');c.width=JD.W;c.height=JD.H;const g=c.getContext('2d');
+  let cw=sw,ch=sw*5/8; if(ch>sh){ch=sh;cw=sh*8/5}
+  if(fromGuide){cw=sw*0.88;ch=cw*5/8}
+  g.drawImage(source,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,JD.W,JD.H);
+  const d=g.getImageData(0,0,JD.W,JD.H);return {width:d.width,height:d.height,data:d.data};
+}
+function rid(){return 'LAB-'+Math.random().toString(36).slice(2,7).toUpperCase()}
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window)){toast('Voice not supported on this browser');return}
+    const u=new SpeechSynthesisUtterance(text);u.lang={te:'te-IN',hi:'hi-IN',en:'en-IN'}[lang];u.rate=0.92;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(u.lang.slice(0,2)));if(v)u.voice=v;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){toast('Voice not available')}
+}
+function getGps(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),()=>res(null),{timeout:4000,maximumAge:60000})})}
+const SAMPLES={safe:[2,1,1,1,1,1],fluoride:[2,1,1,1,1,4],iron:[3,2,3,1,0,1],nitrate:[3,2,1,4,1,2],dim:[3,1,0,1,2,1]};
+// Sample strips: everyday indoor light (a real tester would retake a bad photo).
+// "dim" is deliberately harsh to show the fail-safe and the colour correction.
+function makeSampleCard(kind){
+  const base=(Date.now()%100000)+7;let img;
+  for(let k=0;k<25;k++){
+    img=JD.applyLighting(JD.renderCard(SAMPLES[kind]),JD.rng(base+k*131),kind==='dim'?1.6:0.85);
+    const o=JD.readCard(img);if(kind==='dim'||(o.ok&&!o.unclear))break;
+  }
+  return img;
+}
+
+// ---------- views ----------
+const V={};
+V.home=()=>`
+ <div class="card"><div class="row"><div style="width:44px;height:44px;border-radius:50%;background:#E6F2F3;display:grid;place-items:center;font-weight:750;color:var(--brand)">RD</div>
+  <div><h2>${t('hello')}, Ramadevi</h2><div class="muted">${t('role')}</div></div></div></div>
+ <div class="card"><h3>${t('chooseTap')}</h3>
+  <select id="tapSel">${TAPS.map(x=>`<option value="${x.id}" ${x.id===state.tap?'selected':''}>${x.name} (${x.id})</option>`).join('')}</select>
+  <ol class="muted" style="margin:12px 0 4px;padding-left:20px">${t('steps').map(s=>`<li>${s}</li>`).join('')}</ol></div>
+ <div class="btns">
+  <button class="btn" id="bUp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${t('upload')}</button>
+  <button class="btn ghost" id="bCam">${t('useCam')}</button>
+ </div>
+ <div class="card" style="margin-top:12px"><h3>${t('sample')}</h3><div class="muted" style="margin-bottom:10px">${t('sampleNote')}</div>
+  <div class="chips">${['safe','fluoride','iron','nitrate','dim'].map(k=>`<button class="chip" data-s="${k}">${t('k_'+k)}</button>`).join('')}</div>
+  <button class="btn soft" id="bShow" style="margin-top:10px">${t('showCard')}</button></div>`;
+
+V.camera=()=>`<div class="cam"><video id="vid" playsinline autoplay muted></video><div class="guide"></div></div>
+ <div class="btns" style="margin-top:12px"><button class="btn" id="bSnap">${t('capture')}</button><button class="btn ghost" id="bCancel">${t('cancel')}</button></div>`;
+
+V.reading=()=>`<div class="card" style="text-align:center"><div class="spinner"></div><b>${t('reading')}</b><div class="muted" style="margin-top:6px">Calibrating colours against the card · reading 6 pads</div></div>`;
+
+V.result=()=>{
+  const L=state.last; if(!L)return V.home();
+  const r=L.read; const tap=TAPS.find(x=>x.id===L.tap);
+  if(L.dupe){return `<div class="verdict bad"><div class="big">${t('rejected')}</div><div class="sub">${t('dupe')}</div></div>
+    <div class="card"><h3>${t('proof')}</h3><div class="kv"><div>${t('photoId')}</div><div><code>${L.hash.slice(0,16)}…</code></div><div>${t('time')}</div><div>${new Date(L.time).toLocaleString()}</div></div></div>
+    <button class="btn" id="bAgain">${t('again')}</button>`}
+  let cls,big,sub,say;
+  if(!r.ok||r.unclear){cls='warn';big=t('unclearBig');sub=r.ok?t('unclearSub'):r.reason;say=big}
+  else if(r.unsafe){cls='bad';const names=r.results.filter(x=>!x.safe).map(x=>PADNAME[lang][x.key]).join(', ');big=T[lang].unsafeBig(names);sub=t('unsafeSub');say=big+' '+sub}
+  else{cls='safe';big=t('safeBig');sub=t('safeSub');say=big}
+  L.say=say;
+  const pads=r.ok?r.results.map(x=>`<div class="pad"><div class="sw" style="background:rgb(${x.rgb})"></div><div><b>${PADNAME[lang][x.key]}</b><span>Limit ${LIMIT[x.key]} ${x.unit} · conf ${(x.confidence*100|0)}%</span></div>
+    <div class="val">${x.value}${x.unit?' <small style="font-weight:500;color:var(--ink2)">'+x.unit+'</small>':''}<br>${x.unclear?'<span class="pill warn">retake</span>':x.safe?'<span class="pill safe">safe</span>':'<span class="pill bad">high</span>'}</div></div>`).join(''):'';
+  const gps=L.gps?(L.dist!=null?(L.dist<300?T[lang].distOK(Math.round(L.dist)):`<span class="pill warn">${t('far')}</span>`):`${L.gps.lat.toFixed(4)}, ${L.gps.lng.toFixed(4)}`):`<span class="muted">${t('noGps')}</span>`;
+  const acts=(r.ok&&!r.unclear&&r.unsafe)?`
+    <div class="act"><div class="ic" style="background:#E6F2F3;color:var(--brand)">🧪</div><div><b>${t('labReq')}</b><div class="muted">${T[lang].labSub(L.lab)}</div></div></div>
+    <div class="act"><div class="ic" style="background:var(--badBg)">📢</div><div><b>${T[lang].alerts(tap.hh)}</b><div class="muted">${t('alertsSub')}</div></div></div>
+    <div class="act"><div class="ic" style="background:var(--warnBg)">🔧</div><div><b>${t('repair')}</b><div class="muted">${t('repairSub')}</div></div></div>`:`<div class="muted">${(r.ok&&!r.unclear)?t('noAct'):'—'}</div>`;
+  return `<div class="verdict ${cls}"><div class="big">${big}</div><div class="sub">${sub}</div>
+    <button class="speak" id="bSpeak"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>${t('speak')}</button></div>
+   <div class="card"><h3>What JalDrishti saw</h3><div class="shot"><canvas id="shot"></canvas></div></div>
+   ${r.ok?`<div class="card"><h3>${t('readings')}</h3><div class="pads">${pads}</div></div>`:''}
+   <div class="card"><h3>${t('actions')}</h3>${acts}</div>
+   <div class="card"><h3>${t('proof')} <span class="pill safe" style="float:right">${t('verified')}</span></h3><div class="kv">
+    <div>${t('tap')}</div><div>${tap.name}</div><div>${t('time')}</div><div>${new Date(L.time).toLocaleString()}</div>
+    <div>${t('gps')}</div><div>${gps}</div><div>${t('photoId')}</div><div><code>${L.hash.slice(0,16)}…</code></div></div></div>
+   <button class="btn" id="bAgain">${t('again')}</button>`;
+};
+
+V.history=()=>{
+  if(!state.hist.length)return `<div class="card muted">${t('histEmpty')}</div>`;
+  return `<div class="card list"><h3>${t('navHistory')}</h3>${state.hist.slice().reverse().map(h=>`<div class="it"><div><b>${TAPS.find(x=>x.id===h.tap).name}</b><div class="muted">${new Date(h.time).toLocaleString()}</div></div>${h.dupe?'<span class="pill bad">rejected</span>':h.unclear?'<span class="pill warn">retake</span>':h.unsafe?'<span class="pill bad">unsafe</span>':'<span class="pill safe">safe</span>'}</div>`).join('')}</div>`;
+};
+
+V.dash=()=>{
+  const live=state.hist.filter(h=>!h.dupe&&!h.unclear);
+  const vs=VILLAGES.map(v=>v.slice());
+  live.forEach(h=>{const tap=TAPS.find(x=>x.id===h.tap);const nm=tap.name.split(' ·')[0];const v=vs.find(x=>x[0]===nm);if(v)v[3]=h.unsafe?'bad':'safe'});
+  const nBad=vs.filter(v=>v[3]==='bad').length;
+  const col={safe:'#22A45D',bad:'#E53935',warn:'#F59E0B'};
+  const dots=vs.map(v=>{const x=40+v[1]*320,y=20+v[2]*240;return `<g><circle cx="${x}" cy="${y}" r="${v[3]==='bad'?11:8}" fill="${col[v[3]]}" opacity=".9">${v[3]==='bad'?'<animate attributeName="r" values="9;13;9" dur="1.8s" repeatCount="indefinite"/>':''}</circle><text x="${x}" y="${y+22}" font-size="10" text-anchor="middle" fill="#334">${v[0]}</text></g>`}).join('');
+  return `<div class="card"><h2>${t('dashTitle')}</h2><div class="muted">${t('demoData')}</div></div>
+  <div class="stats"><div class="stat"><div class="n">${412+live.length}</div><div class="l">${t('tests7')}</div></div>
+   <div class="stat"><div class="n" style="color:var(--bad)">${nBad}</div><div class="l">${t('unsafeTaps')}</div></div>
+   <div class="stat"><div class="n">${1386+live.filter(h=>h.unsafe).reduce((s,h)=>s+TAPS.find(x=>x.id===h.tap).hh,0)}</div><div class="l">${t('alertsSent')}</div></div>
+   <div class="stat"><div class="n" style="color:var(--warn)">3</div><div class="l">${t('overdue')}</div></div></div>
+  <div class="card"><h3>${t('hotspots')}</h3>
+   <svg class="map" viewBox="0 0 400 300"><path d="M60 30 L210 12 L330 40 L372 120 L350 230 L260 288 L120 280 L40 220 L22 120 Z" fill="#DCEBE8" stroke="#9FC3BD" stroke-width="2"/>
+   <path d="M90 250 C150 210 230 230 330 160" stroke="#9CC9E6" stroke-width="5" fill="none" opacity=".8"/>${dots}</svg>
+   <div class="row muted" style="gap:14px;margin-top:8px;font-size:12.5px"><span><b style="color:#E53935">●</b> unsafe</span><span><b style="color:#F59E0B">●</b> re-test due</span><span><b style="color:#22A45D">●</b> safe</span></div></div>
+  <div class="card list"><h3>${t('quality')}</h3><div class="muted" style="margin-bottom:6px">${t('qualitySub')}</div>
+   <div class="it"><div><b>Tester #NMP-14</b><div class="muted">Same photo submitted for 4 taps</div></div><span class="pill bad">review</span></div>
+   <div class="it"><div><b>Tester #MRG-02</b><div class="muted">Identical results 6 months in a row</div></div><span class="pill warn">check</span></div>
+   <div class="it"><div><b>Tester #CHD-09</b><div class="muted">Tests taken 2.4 km from the tap</div></div><span class="pill warn">check</span></div></div>`;
+};
+
+const PUB=/*EVAL*/null;
+V.accuracy=()=>{
+  const row=(lab,a,b,bad)=>`<tr><td>${lab}</td><td><b>${a}</b></td><td>${b}</td></tr>`;
+  const p=x=>(100*x).toFixed(1)+'%';
+  const tbl=d=>`<table><tr><th></th><th>${t('jd')}</th><th>${t('eye')}</th></tr>
+   ${row(t('padAcc'),p(d.jaldrishti.padAccuracy),p(d.baseline.padAccuracy))}
+   ${row(t('cardAcc'),p(d.jaldrishti.cardAllCorrect),p(d.baseline.cardAllCorrect))}
+   ${row(t('misses'),d.jaldrishti.silentMisses,d.baseline.silentMisses)}
+   ${row(t('unclear'),p(d.jaldrishti.unclearRate),p(d.baseline.unclearRate))}</table>`;
+  return `<div class="card"><h2>${t('accTitle')}</h2><div class="muted">${t('accSub')}</div></div>
+  ${PUB?`<div class="card"><h3>Frozen set · ${PUB.N} photos</h3>${tbl(PUB)}<div class="demo-note">${t('accNote')}</div></div>`:''}
+  <div class="card" id="liveAcc"><button class="btn soft" id="bRun">${t('runAcc')}</button></div>`;
+};
+
+// ---------- flow ----------
+async function analyse(img){
+  state.view='reading';render();
+  await new Promise(r=>setTimeout(r,450));
+  const fp=JD.fingerprint(img);const hash=fp.h.replace(/(.{4})/g,(m)=>parseInt(m,2).toString(16));
+  const dupe=JD.isReused(fp,state.hashes);
+  const gps=await getGps();
+  const tap=TAPS.find(x=>x.id===state.tap);
+  const dist=gps?JD.metres(gps,tap):null;
+  const read=dupe?{ok:false}:JD.readCard(img);
+  const rec={tap:state.tap,time:Date.now(),hash,dupe,gps,dist,read,img,lab:rid(),unsafe:read.ok&&read.unsafe,unclear:!read.ok||read.unclear};
+  if(!dupe){state.hashes.push(fp);store.set('fps',state.hashes.slice(-200))}
+  state.hist.push({tap:rec.tap,time:rec.time,dupe,unsafe:rec.unsafe,unclear:rec.unclear});store.set('hist',state.hist.slice(-100));
+  state.last=rec;state.view='result';render();
+  setTimeout(()=>{if(state.last===rec&&rec.say)speak(rec.say)},350);
+}
+function drawShot(){
+  const L=state.last,c=$('#shot');if(!c||!L)return;
+  c.width=L.img.width;c.height=L.img.height;const g=c.getContext('2d');g.putImageData(new ImageData(L.img.data,L.img.width,L.img.height),0,0);
+  const sx=L.img.width/JD.W;g.lineWidth=3*sx;
+  JD.REF_RECTS.forEach(r=>{g.strokeStyle='rgba(18,163,168,.95)';g.strokeRect(r.x*sx,r.y*sx,r.w*sx,r.h*sx)});
+  if(L.read&&L.read.ok)L.read.results.forEach((x,i)=>{const r=JD.PAD_RECTS[i];g.strokeStyle=x.unclear?'#F59E0B':x.safe?'#22C55E':'#EF4444';g.strokeRect(r.x*sx-4,r.y*sx-4,r.w*sx+8,r.h*sx+8);
+    g.fillStyle='rgba(15,27,42,.85)';g.fillRect(r.x*sx-4,(r.y+r.h+10)*sx,r.w*sx+8,26*sx);g.fillStyle='#fff';g.font=`${15*sx}px system-ui`;g.textAlign='center';g.fillText(({ph:'pH',hardness:'Hard',iron:'Fe',nitrate:'NO₃',chlorine:'Cl',fluoride:'F'})[x.key]+' '+x.value,(r.x+r.w/2)*sx,(r.y+r.h+28)*sx)});
+}
+let stream=null;
+async function openCamera(){
+  state.view='camera';render();
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920}},audio:false});$('#vid').srcObject=stream}
+  catch(e){toast(t('camErr'));state.view='home';render()}
+}
+function stopCamera(){if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}}
+function snap(){const v=$('#vid');if(!v||!v.videoWidth)return;
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  // guide box = 88% of displayed width, centred
+  const img=normalise(c,c.width,c.height,true);stopCamera();analyse(img)}
+
+function showCardFull(){
+  const img=makeSampleCard(['fluoride','iron','nitrate'][Math.floor(Math.random()*3)]);
+  const d=document.createElement('div');d.className='full';d.innerHTML='<div class="muted" style="margin-bottom:10px">Point another phone running JalDrishti at this card · tap to close</div>';
+  const c=imgToCanvas(img);d.appendChild(c);d.onclick=()=>d.remove();document.body.appendChild(d);
+}
+async function runLiveAcc(){
+  const box=$('#liveAcc');box.innerHTML='<div class="spinner"></div>';await new Promise(r=>setTimeout(r,60));
+  const N=60;let a={c:0,p:0,all:0,miss:0},b={c:0,p:0,all:0,miss:0};const t0=performance.now();
+  for(let s=1;s<=N;s++){const {img,levelIdx}=JD.makeSample(s*104729+11);
+    [[a,true],[b,false]].forEach(([acc,cal])=>{const o=JD.readCard(img,{calibrate:cal});if(!o.ok)return;let all=true;
+      o.results.forEach((r,i)=>{acc.p++;if(r.index===levelIdx[i])acc.c++;else all=false;if(!JD.PADS[i].levels[levelIdx[i]].safe&&r.safe&&!r.unclear)acc.miss++});if(all)acc.all++})}
+  const ms=Math.round(performance.now()-t0);const p=x=>(100*x).toFixed(1)+'%';
+  box.innerHTML=`<h3>Live run on this device · ${N} new photos · ${ms} ms</h3><table><tr><th></th><th>${t('jd')}</th><th>${t('eye')}</th></tr>
+   <tr><td>${t('padAcc')}</td><td><b>${p(a.c/a.p)}</b></td><td>${p(b.c/b.p)}</td></tr>
+   <tr><td>${t('cardAcc')}</td><td><b>${p(a.all/N)}</b></td><td>${p(b.all/N)}</td></tr>
+   <tr><td>${t('misses')}</td><td><b>${a.miss}</b></td><td>${b.miss}</td></tr></table>`;
+}
+
+function render(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('#sub').textContent=t('sub');
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  const navV={home:'home',camera:'home',reading:'home',result:'home'}[state.view]||state.view;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===navV));
+  $('#view').innerHTML=(V[state.view]||V.home)();
+  bind();
+  if(state.view==='result')drawShot();
+  window.scrollTo(0,0);
+}
+function bind(){
+  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+  const sel=$('#tapSel');if(sel)sel.onchange=e=>{state.tap=e.target.value;store.set('tap',state.tap)};
+  on('#bCam',openCamera);on('#bUp',()=>$('#file').click());on('#bShow',showCardFull);
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>analyse(makeSampleCard(b.dataset.s)));
+  on('#bSnap',snap);on('#bCancel',()=>{stopCamera();state.view='home';render()});
+  on('#bAgain',()=>{state.view='home';render()});on('#bSpeak',()=>state.last&&speak(state.last.say));
+  on('#bRun',runLiveAcc);
+}
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const img=normalise(im,im.naturalWidth,im.naturalHeight,false);URL.revokeObjectURL(im.src);analyse(img)};im.src=URL.createObjectURL(f);e.target.value=''};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stopCamera();state.view=b.dataset.v;render()});
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('lang',lang);render()});
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+window.__jd={state,analyse,makeSampleCard};
+render();
+})();
+</script>
+</body>
+</html>

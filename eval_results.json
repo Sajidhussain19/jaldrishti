@@ -1,0 +1,25 @@
+{
+  "N": 300,
+  "jaldrishti": {
+    "padUnsafeRecall": 0.998766954377312,
+    "silentMisses": 0,
+    "padAccuracy": 0.99,
+    "cardAllCorrect": 0.9533333333333334,
+    "unsafeRecall": 1,
+    "falseAlarmRate": 0.1,
+    "unclearRate": 0.056666666666666664,
+    "failed": 0,
+    "cards": 300
+  },
+  "baseline": {
+    "padUnsafeRecall": 0.9580764488286067,
+    "silentMisses": 20,
+    "padAccuracy": 0.8161111111111111,
+    "cardAllCorrect": 0.4066666666666667,
+    "unsafeRecall": 0.993103448275862,
+    "falseAlarmRate": 0.1,
+    "unclearRate": 0.6433333333333333,
+    "failed": 0,
+    "cards": 300
+  }
+}
